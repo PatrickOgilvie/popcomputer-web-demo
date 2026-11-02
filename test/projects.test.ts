@@ -2,7 +2,7 @@ import { describe, expect, test } from 'bun:test'
 import { href } from '@popcomputer/web/paths'
 import { readPage, testBrowser } from '@popcomputer/web/testing'
 import { paths } from '../src/paths'
-import { app, createProject, freshEnv, register, send, visit } from './app'
+import { app, createProject, freshEnv, register, send, visit, withoutReferer } from './app'
 
 describe('a member’s projects', () => {
   test('creating one opens it, with a message, and lists it', async () => {
@@ -25,6 +25,23 @@ describe('a member’s projects', () => {
     const form = await readPage(await browser.follow(res), 'Projects/Create')
 
     expect(form.props.errors.name).toBeDefined()
+  })
+
+  test('a form sent without a Referer goes back to the page it is on, by its action’s page', async () => {
+    const env = await freshEnv()
+    const ada = await register(env, 'Ada')
+    const id = await createProject(ada)
+    const blank = { name: '  ', description: null, visibility: 'private' }
+
+    const creating = withoutReferer(ada, env)
+    const created = await creating.request(paths.projects, send('POST', blank))
+
+    expect((await readPage(await creating.follow(created), 'Projects/Create')).props.errors.name).toBeDefined()
+
+    const editing = withoutReferer(ada, env)
+    const updated = await editing.request(href(paths.project, { project: id }), send('PUT', blank))
+
+    expect((await readPage(await editing.follow(updated), 'Projects/Edit')).props.errors.name).toBeDefined()
   })
 
   test('saving changes them, and the public page follows its visibility', async () => {

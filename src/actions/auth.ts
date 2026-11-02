@@ -1,8 +1,9 @@
-import { Config, Effect, Schema as S } from 'effect'
-import { action, config, flash, intendedUrl, invalid, redirect, render, validateRequest } from '@popcomputer/web/effect'
+import { Effect, Option, Schema as S } from 'effect'
+import { action, flash, form, intendedUrl, invalid, redirect, render, validateRequest } from '@popcomputer/web/effect'
 import { betterAuthRedirect, type BetterAuthActionError } from '@popcomputer/web/auth'
 import { href } from '@popcomputer/web/paths'
 import { requiredString } from '@popcomputer/web/schema'
+import { env } from '../env'
 import { Register, SignIn } from '../forms'
 import { paths } from '../paths'
 
@@ -19,9 +20,8 @@ const rejected = (error: BetterAuthActionError) =>
 const tooManyAttempts = (seconds: number | undefined) =>
   invalid({ email: `Too many attempts. Try again in ${seconds ?? 60} seconds.` })
 
-export const signIn = action(
+export const signIn = action(form(SignIn), (input) =>
   Effect.gen(function* () {
-    const input = yield* validateRequest(SignIn)
     const redirectTo = yield* intendedUrl(paths.dashboard)
 
     return yield* betterAuthRedirect('signInEmail', { body: input }, {
@@ -34,10 +34,8 @@ export const signIn = action(
 // Signs no one in: Better Auth emails a link to prove the address, and a
 // sign-up for a registered address is answered the same, sending nothing,
 // so the form tells no one who has an account.
-export const signUp = action(
+export const signUp = action(form(Register), (input) =>
   Effect.gen(function* () {
-    const input = yield* validateRequest(Register)
-
     return yield* betterAuthRedirect('signUpEmail', { body: input }, {
       redirectTo: paths.checkEmail,
       errors: rejected,
@@ -48,9 +46,9 @@ export const signUp = action(
 // Says where the link went: an app without Cloudflare Email Sending writes it to the log.
 export const showCheckEmail = action(
   Effect.gen(function* () {
-    const sender = yield* config.string('EMAIL_FROM').pipe(Config.withDefault(''))
+    const sender = yield* env.config.EMAIL_FROM
 
-    return yield* render('Auth/CheckEmail', { sendsEmail: sender !== '' })
+    return yield* render('Auth/CheckEmail', { sendsEmail: Option.isSome(sender) })
   })
 )
 
@@ -58,7 +56,9 @@ const Link = S.Struct({ token: requiredString })
 const expired = () => redirect(href(paths.login, {}, { error: 'link_expired' }))
 
 // The emailed link opens a page whose button proves the address, so a mail
-// scanner's or a link preview's fetch of the link proves nothing.
+// scanner's or a link preview's fetch of the link proves nothing. These two
+// read their input with validateRequest, not form(), because they answer a
+// missing token themselves.
 export const showVerifyEmail = action(
   Effect.gen(function* () {
     const input = yield* validateRequest(Link)

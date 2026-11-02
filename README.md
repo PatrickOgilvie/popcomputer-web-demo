@@ -15,11 +15,10 @@ template, or deploy it as it is.
 
 ```ts
 // src/actions/projects.ts
-export const updateProject = action(
+export const updateProject = action(form(ProjectForm, { page: paths.editProject }), (input) =>
   Effect.gen(function* () {
     // Only its owner's: the binding is ownedBy 'userId', so another member's is a 404.
     const project = yield* bound('project')
-    const input = yield* validateRequest(ProjectForm)
     const updatedAt = DateTime.toDateUtc(yield* DateTime.now)
 
     yield* dbMutation((db) =>

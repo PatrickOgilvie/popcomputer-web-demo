@@ -103,6 +103,18 @@ export async function register(env: Env, name: string, email = `${name.toLowerCa
   return browser
 }
 
+/**
+ * The same member in a browser that sends no Referer, as one whose privacy
+ * settings withhold it does, so a form it posts names no page it came from.
+ */
+export function withoutReferer(browser: TestBrowser, env: Env): TestBrowser {
+  const other = testBrowser(app, env)
+
+  for (const [name, value] of browser.cookies) other.setCookie(name, value)
+
+  return other
+}
+
 /** The same member on another device. */
 export async function signIn(env: Env, email: string): Promise<TestBrowser> {
   const browser = testBrowser(app, env)

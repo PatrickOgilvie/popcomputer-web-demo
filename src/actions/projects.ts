@@ -7,9 +7,9 @@ import {
   dbMutation,
   dbQuery,
   flash,
+  form,
   redirect,
   render,
-  validateRequest,
 } from '@popcomputer/web/effect'
 import { columnsOf } from '@popcomputer/web/schema'
 import { ProjectForm } from '../forms'
@@ -31,10 +31,11 @@ export const listProjects = action(
   })
 )
 
-export const createProject = action(
+// A form that fails validation goes back to the page it was sent from, with
+// its errors; `page` names that page for a request whose Referer doesn't.
+export const createProject = action(form(ProjectForm, { page: paths.newProject }), (input) =>
   Effect.gen(function* () {
     const auth = yield* authorize()
-    const input = yield* validateRequest(ProjectForm)
     const [created] = yield* dbMutation((db) =>
       db.insert(projects).values({ ...input, userId: auth.user.id }).returning({ id: projects.id })
     )
@@ -62,10 +63,9 @@ export const editProject = action(
   })
 )
 
-export const updateProject = action(
+export const updateProject = action(form(ProjectForm, { page: paths.editProject }), (input) =>
   Effect.gen(function* () {
     const project = yield* bound('project')
-    const input = yield* validateRequest(ProjectForm)
     const updatedAt = DateTime.toDateUtc(yield* DateTime.now)
 
     yield* dbMutation((db) =>
