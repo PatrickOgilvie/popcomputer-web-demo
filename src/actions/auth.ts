@@ -1,5 +1,16 @@
 import { Effect, Option, Schema as S } from 'effect'
-import { action, flash, form, intendedUrl, invalid, redirect, render, validateRequest } from '@popcomputer/web/effect'
+import {
+  action,
+  flash,
+  form,
+  intendedUrl,
+  invalid,
+  prefersJson,
+  redirect,
+  render,
+  validateRequest,
+  type ValidationError,
+} from '@popcomputer/web/effect'
 import { betterAuthRedirect, type BetterAuthActionError } from '@popcomputer/web/auth'
 import { href } from '@popcomputer/web/paths'
 import { requiredString } from '@popcomputer/web/schema'
@@ -53,7 +64,9 @@ export const showCheckEmail = action(
 )
 
 const Link = S.Struct({ token: requiredString })
-const expired = () => redirect(href(paths.login, {}, { error: 'link_expired' }))
+// A JSON client gets the 422 every failure gives it, never a redirect to sign in.
+const expired = (error: ValidationError) =>
+  Effect.flatMap(prefersJson, (json) => (json ? Effect.fail(error) : redirect(href(paths.login, {}, { error: 'link_expired' }))))
 
 // The emailed link opens a page whose button proves the address, so a mail
 // scanner's or a link preview's fetch of the link proves nothing. These two

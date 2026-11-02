@@ -97,6 +97,19 @@ describe('registering', () => {
     }
   })
 
+  test('answers a JSON client a link without its token with the 422, never sending it to sign in', async () => {
+    const env = await freshEnv()
+    const json = { Accept: 'application/json', Origin: 'http://localhost' }
+
+    for (const res of [
+      await app.request(paths.verifyEmail, { headers: json }, env),
+      await app.request(paths.verifyEmail, { method: 'POST', headers: json }, env),
+    ]) {
+      expect(res.status).toBe(422)
+      expect(res.headers.get('Location')).toBeNull()
+    }
+  })
+
   test('writes the email to the log while Cloudflare Email Sending is off', async () => {
     const env = await freshEnv({ sendsEmail: false })
     const log = spyOn(console, 'log').mockImplementation(() => undefined)
