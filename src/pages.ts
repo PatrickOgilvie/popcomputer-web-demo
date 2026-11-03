@@ -29,9 +29,9 @@ export const pages = {
   'Auth/VerifyEmail': S.Struct({ token: S.String }),
   Dashboard: S.Struct({
     recentProjects: S.Array(ProjectSummary),
-    projectCount: S.Number,
-    publicProjectCount: S.Number,
-    sessionCount: S.Number,
+    projectCount: S.Int,
+    publicProjectCount: S.Int,
+    sessionCount: S.Int,
     thisDevice: tableSchema(schema.session).mapFields(Struct.pick(['userAgent', 'createdAt'])),
   }),
   'Projects/Index': S.Struct({ projects: S.Array(ProjectSummary) }),

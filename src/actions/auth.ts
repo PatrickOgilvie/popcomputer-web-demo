@@ -46,11 +46,9 @@ export const signIn = action(form(SignIn), (input) =>
 // sign-up for a registered address is answered the same, sending nothing,
 // so the form tells no one who has an account.
 export const signUp = action(form(Register), (input) =>
-  Effect.gen(function* () {
-    return yield* betterAuthRedirect('signUpEmail', { body: input }, {
-      redirectTo: paths.checkEmail,
-      errors: rejected,
-    })
+  betterAuthRedirect('signUpEmail', { body: input }, {
+    redirectTo: paths.checkEmail,
+    errors: rejected,
   }).pipe(Effect.catchTag('AuthRateLimitError', (error) => tooManyAttempts(error.retryAfterSeconds)))
 )
 

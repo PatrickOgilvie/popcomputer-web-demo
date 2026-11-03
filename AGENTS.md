@@ -38,7 +38,9 @@ Each is declared once, and everything else derives from it:
 6. Test it in `test/` through the app, as the tests there do.
    `test/requests.test.ts` fuzzes every route with the forms its actions
    declare; give a new path placeholder its values there, and seed and
-   watch a new table whose rows have an owner.
+   watch a new table whose rows have an owner. `bun test` runs it for 200
+   cases; `bun run fuzz` runs 5,000 from a new seed, and a failure prints
+   the `FUZZ_SEED` that replays it.
 
 The projects pages are an example to copy and learn from: a list, a form
 that creates, a page that shows, edits and deletes one, and a public page.
@@ -154,7 +156,55 @@ once the repository has the `CLOUDFLARE_API_TOKEN` and
 `CLOUDFLARE_ACCOUNT_ID` secrets; the README's "Deploying from GitHub" says
 how the user adds them.
 
+## The fence
+
+The checks below hold whether or not a paragraph is read:
+
+- The commit gate, `.githooks/pre-commit`, runs the type check, the lint
+  rules, the tests and the debt check before every commit. `bun install`
+  installs it in a git repository; `git rev-parse --git-path hooks` then
+  prints `.githooks`. If it prints anything else, ask the user to run
+  `git config core.hooksPath .githooks` in their own terminal. Never skip
+  the gate (`git commit --no-verify` or `-n`, a changed `core.hooksPath`):
+  fix what it reports.
+- The command hook, in `.claude/settings.json` and `.cursor/hooks.json`,
+  refuses a command that skips the gate, and asks the user before one that
+  deploys, touches the live database, sets a secret, pushes, or changes the
+  fence itself (`oxlint.config.ts`, `.githooks/`, the hooks, `lint-debt.json`).
+- The type check runs the Effect language service, so an Effect that is
+  neither yielded nor assigned fails it (`effect(floatingEffect)`).
+  `bun install` patches TypeScript for it.
+- `lint-debt.json` counts every comment that turns a rule or a check off,
+  and the count only shrinks: `bunx popweb-fence debt --update` records a
+  lower one. Fix the code a rule reports; when a line breaks a rule on
+  purpose, say why after ` -- ` in its disable comment, and leave raising
+  the count to the user.
+
+## Boundaries and sign-off
+
+- **You may, alone:** write and change actions, routes, pages, services,
+  schemas, migrations and their tests; run them against the local database
+  (`bun run dev`, `bun run db:migrate:local`, `bun run db:execute` without
+  `--remote`) and build (`bun run build`); add or tighten a test, a lint
+  rule or a binding's access; fix the code a rule reports, lowering the
+  debt; edit the documentation and this file, except this section; commit
+  locally once the gate passes.
+- **Needs the user's sign-off:** a deploy (`bun run deploy`, `bun run
+  preview`, `bun run rollback`); the live database (`bun run db:migrate`,
+  any `--remote` read or write); secrets (`bun run secret`); deleting local
+  data (`bun run db:reset`, `bun run db:seed`); a push; loosening
+  `oxlint.config.ts` or raising the debt count; changing the commit gate or
+  the agent's hooks; and widening access: who may load a record (a binding
+  moved from `ownedBy` to `publicWhen`, `public` or `guarded`), the user
+  fields `betterAuthHandler`'s `settable` names, `verifyOrigin`'s
+  `allowedOrigins`, a raised `bodyLimit`, or `history.encrypt` turned off.
+
+The command hook asks the user before the steps it can see. Ask before the
+others yourself, and say what the change widens.
+
 ## Before finishing
 
-Run `bun run check`: the type check, the framework's lint rules and the
-tests. Fix what they report rather than disabling a rule.
+Run `bun run check`: the type check with the Effect language service, the
+framework's lint rules, the tests and the debt check. Fix what they report
+rather than disabling a rule. After changing routes, bindings or actions,
+run `bun run fuzz` too.
