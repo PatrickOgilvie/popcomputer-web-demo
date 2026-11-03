@@ -256,8 +256,10 @@ through the real registration form, each against a D1 database of its own
 in Miniflare, in process. `test/requests.test.ts` sends generated requests
 to every route, as a visitor and as two members, and checks that none sees
 or changes another's records; `bun run fuzz` sends 5,000 of them from a new
-seed. On GitHub, `.github/workflows/check.yml` runs `check` for each push to
-`main` and each pull request.
+seed. `bun run mutate` plants small bugs in the `src/` lines a change
+touches and lists the ones no test catches, as the framework's
+`docs/mutation.md` explains. On GitHub, `.github/workflows/check.yml` runs
+`check` for each push to `main` and each pull request.
 
 ### The fence for coding agents
 

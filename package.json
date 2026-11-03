@@ -13,6 +13,7 @@
     "stop": "bun scripts/stop-dev.ts",
     "check": "tsc --noEmit && echo 'Types: no errors' && oxlint && echo 'Lint: no problems' && bun test && popweb-fence debt --check",
     "fuzz": "FUZZ_RUNS=${FUZZ_RUNS:-5000} FUZZ_SEED=${FUZZ_SEED:-random} bun test test/requests.test.ts",
+    "mutate": "popweb-mutate",
     "db:generate": "drizzle-kit generate",
     "db:migrate": "wrangler d1 migrations apply DB --remote -c wrangler.jsonc",
     "db:migrate:local": "wrangler d1 migrations apply DB --local -c wrangler.jsonc",
@@ -31,7 +32,7 @@
   "dependencies": {
     "@base-ui/react": "^1.9.0",
     "@inertiajs/react": "3.9.1",
-    "@popcomputer/web": "^1.12.1",
+    "@popcomputer/web": "^1.13.0",
     "better-auth": "1.7.10",
     "clsx": "^2.1.1",
     "drizzle-orm": "0.45.4",
