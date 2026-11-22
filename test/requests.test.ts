@@ -33,8 +33,9 @@ import { signedIn, testEnv } from '@popcomputer/web/testing'
 import { routes } from '../src/app'
 import { createDb } from '../src/db'
 import { paths } from '../src/paths'
-import { projects, session, user } from '../src/schema'
+import { account, projects, rateLimit, session, user, verification } from '../src/schema'
 import { app, freshEnv } from './app'
+import { databases } from './databases'
 
 // Text only each member's private records hold: an answer that shows it to
 // anyone else leaked it. A session's token is shown to no one, its owner
@@ -108,20 +109,18 @@ function projectWrites(change: RowsChange<{ readonly id: string }>) {
   }
 }
 
+// One database for every case, emptied as each starts: a new one takes several
+// times what a request does. Each case still gets its own rate limiter and
+// mailbox from freshEnv().
+let shared: Awaited<ReturnType<typeof databases.fresh>> | undefined
+
 async function send(sent: FuzzRequest<Person>): Promise<Refusal> {
-  const bindings = await freshEnv()
+  shared ??= await databases.fresh()
+  const bindings = await freshEnv({ database: shared })
 
   if (bindings.DB === undefined) throw new Error('freshEnv gives DB a database.')
 
   const db = createDb(bindings.DB)
-
-  await db.insert(user).values([people.ada.user, people.grace.user])
-  await db.insert(projects).values([
-    { id: 'p-ada', userId: 'ada', name: canaries.ada.project, description: canaries.ada.project },
-    { id: 'p-grace', userId: 'grace', name: canaries.grace.project, description: canaries.grace.project },
-    { id: 'p-public', userId: 'ada', name: 'Apollo', visibility: 'public' },
-  ])
-  await db.insert(session).values([people.ada.session, people.grace.session])
 
   const projectRows = () =>
     db.select({ id: projects.id, userId: projects.userId, name: projects.name, description: projects.description, visibility: projects.visibility })
@@ -130,7 +129,30 @@ async function send(sent: FuzzRequest<Person>): Promise<Refusal> {
   const sessionRows = () =>
     db.select({ id: session.id, userId: session.userId, expiresAt: session.expiresAt }).from(session).orderBy(session.id)
 
-  const before = { projects: await projectRows(), sessions: await sessionRows() }
+  // Emptied as the case starts, not as it ends, so a case that throws leaves
+  // the next nothing: every table in src/schema.ts, a new one too, those
+  // whose rows name a member before the members. One batch, with the rows
+  // the case starts from and the reads of them, so one trip to the database.
+  const started = await db.batch([
+    db.delete(projects),
+    db.delete(session),
+    db.delete(account),
+    db.delete(verification),
+    db.delete(rateLimit),
+    db.delete(user),
+    db.insert(user).values([people.ada.user, people.grace.user]),
+    db.insert(projects).values([
+      { id: 'p-ada', userId: 'ada', name: canaries.ada.project, description: canaries.ada.project },
+      { id: 'p-grace', userId: 'grace', name: canaries.grace.project, description: canaries.grace.project },
+      { id: 'p-public', userId: 'ada', name: 'Apollo', visibility: 'public' },
+    ]),
+    db.insert(session).values([people.ada.session, people.grace.session]),
+    projectRows(),
+    sessionRows(),
+  ])
+
+  // The batch's last two answers: the rows as the request finds them.
+  const before = { projects: started[9], sessions: started[10] }
   const env = sent.person === null ? bindings : testEnv(signedIn(signedInAs(sent.person)), bindings)
   const answer = await sendFuzzRequest(app, sent, env)
 
