@@ -43,8 +43,9 @@ export const signIn = action(form(SignIn), (input) =>
 )
 
 // Signs no one in: Better Auth emails a link to prove the address, and a
-// sign-up for a registered address is answered the same, sending nothing,
-// so the form tells no one who has an account.
+// sign-up for a registered address is answered the same, so the form tells
+// no one who has an account. It sends nothing to a proven address, and a
+// new link to one not yet proven (src/auth.ts's onExistingUserSignUp).
 export const signUp = action(form(Register), (input) =>
   betterAuthRedirect('signUpEmail', { body: input }, {
     redirectTo: paths.checkEmail,

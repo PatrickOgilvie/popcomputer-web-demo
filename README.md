@@ -428,8 +428,8 @@ fixed to `APP_URL`.
 ## Sending email
 
 Signing up emails a link that confirms the address, and only then does the
-password sign in; signing in before that, with the right password, emails a
-new link. The template sends no email until you turn on
+password sign in; signing in before that, with the right password, or
+signing up again, emails a new link. The template sends no email until you turn on
 [Cloudflare Email Sending](https://developers.cloudflare.com/email-service/),
 because it needs two things a new app may not have:
 

@@ -86,6 +86,29 @@ describe('registering', () => {
     expect(asksToSignIn(await browser.request(paths.dashboard))).toBe(true)
   })
 
+  test('emails a new link to an address that signs up again before it is confirmed', async () => {
+    const env = await freshEnv()
+    const browser = testBrowser(app, env)
+    const fields = { name: 'Ada', email: 'ada@example.com', password }
+    await browser.request(paths.register, send('POST', fields))
+    const again = await browser.request(paths.register, send('POST', fields))
+
+    expect(again.headers.get('Location')).toBe(paths.checkEmail)
+    expect(mailbox(env).sent).toMatchObject([
+      { to: 'ada@example.com', subject: 'Confirm your email address' },
+      { to: 'ada@example.com', subject: 'Confirm your email address' },
+    ])
+
+    // The second link confirms the address, as the first would have.
+    const confirmed = await confirm(browser, emailedLink(env, 'ada@example.com'))
+
+    expect(confirmed.headers.get('Location')).toBe(paths.login)
+
+    const signedIn = await browser.request(paths.login, send('POST', { email: 'ada@example.com', password }))
+
+    expect(signedIn.headers.get('Location')).toBe(paths.dashboard)
+  })
+
   test('sends a link that expired, or was never sent, to sign-in, saying so', async () => {
     const browser = testBrowser(app, await freshEnv())
     const expired = `${paths.login}?error=link_expired`
