@@ -33,7 +33,7 @@ import { signedIn, testEnv } from '@popcomputer/web/testing'
 import { routes } from '../src/app'
 import { createDb } from '../src/db'
 import { paths } from '../src/paths'
-import { account, projects, rateLimit, session, user, verification } from '../src/schema'
+import { projects, session, user } from '../src/schema'
 import { app, freshEnv } from './app'
 import { databases } from './databases'
 
@@ -112,55 +112,67 @@ function projectWrites(change: RowsChange<{ readonly id: string }>) {
 // One database for every case, emptied as each starts: a new one takes several
 // times what a request does. Each case still gets its own rate limiter and
 // mailbox from freshEnv().
-let shared: Awaited<ReturnType<typeof databases.fresh>> | undefined
+const { database, empty } = await databases.reusable()
 
-async function send(sent: FuzzRequest<Person>): Promise<Refusal> {
-  shared ??= await databases.fresh()
-  const bindings = await freshEnv({ database: shared })
+type Row = { readonly id: string }
 
-  if (bindings.DB === undefined) throw new Error('freshEnv gives DB a database.')
+/**
+ * A statement prepared and bound once, for every case: each prepare and
+ * bind is a round trip to the database, so a case's statements cross only
+ * with their batch. Its rows come back by column name, user_id for userId,
+ * which ownership() reads.
+ */
+function prepared(query: { toSQL(): { sql: string; params: Array<unknown> } }) {
+  const { sql, params } = query.toSQL()
 
-  const db = createDb(bindings.DB)
+  return database.prepare(sql).bind(...params)
+}
 
-  const projectRows = () =>
-    db.select({ id: projects.id, userId: projects.userId, name: projects.name, description: projects.description, visibility: projects.visibility })
-      .from(projects)
-      .orderBy(projects.id)
-  const sessionRows = () =>
-    db.select({ id: session.id, userId: session.userId, expiresAt: session.expiresAt }).from(session).orderBy(session.id)
+const db = createDb(database)
 
-  // Emptied as the case starts, not as it ends, so a case that throws leaves
-  // the next nothing: every table in src/schema.ts, a new one too, those
-  // whose rows name a member before the members. One batch, with the rows
-  // the case starts from and the reads of them, so one trip to the database.
-  const started = await db.batch([
-    db.delete(projects),
-    db.delete(session),
-    db.delete(account),
-    db.delete(verification),
-    db.delete(rateLimit),
-    db.delete(user),
-    db.insert(user).values([people.ada.user, people.grace.user]),
+// The rows every case starts from.
+const seed = [
+  prepared(db.insert(user).values([people.ada.user, people.grace.user])),
+  prepared(
     db.insert(projects).values([
       { id: 'p-ada', userId: 'ada', name: canaries.ada.project, description: canaries.ada.project },
       { id: 'p-grace', userId: 'grace', name: canaries.grace.project, description: canaries.grace.project },
       { id: 'p-public', userId: 'ada', name: 'Apollo', visibility: 'public' },
-    ]),
-    db.insert(session).values([people.ada.session, people.grace.session]),
-    projectRows(),
-    sessionRows(),
-  ])
+    ])
+  ),
+  prepared(db.insert(session).values([people.ada.session, people.grace.session])),
+]
 
+// The rows a case's rules compare, read before the request and after it.
+const reads = [
+  prepared(
+    db.select({ id: projects.id, userId: projects.userId, name: projects.name, description: projects.description, visibility: projects.visibility })
+      .from(projects)
+      .orderBy(projects.id)
+  ),
+  prepared(db.select({ id: session.id, userId: session.userId, expiresAt: session.expiresAt }).from(session).orderBy(session.id)),
+]
+
+async function send(sent: FuzzRequest<Person>): Promise<Refusal> {
+  // Emptied as the case starts, not as it ends, so a case that throws leaves
+  // the next nothing: every table the migrations made, a new one too, in one
+  // trip to the database. Then one batch seeds it and reads the rows the
+  // request finds.
+  await empty()
+  const started = await database.batch<Row>([...seed, ...reads])
   // The batch's last two answers: the rows as the request finds them.
-  const before = { projects: started[9], sessions: started[10] }
+  const before = { projects: started[3].results, sessions: started[4].results }
+
+  const bindings = await freshEnv({ database })
   const env = sent.person === null ? bindings : testEnv(signedIn(signedInAs(sent.person)), bindings)
   const answer = await sendFuzzRequest(app, sent, env)
 
   // A request fetch refuses to make never reaches the Worker.
   if (answer === undefined) return undefined
 
-  const projectChange = { before: before.projects, after: await projectRows() }
-  const sessionChange = { before: before.sessions, after: await sessionRows() }
+  const [projectsAfter, sessionsAfter] = await database.batch<Row>(reads)
+  const projectChange = { before: before.projects, after: projectsAfter.results }
+  const sessionChange = { before: before.sessions, after: sessionsAfter.results }
   const writes = projectWrites(projectChange)
 
   reached.cases += 1
