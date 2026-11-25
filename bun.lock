@@ -7,7 +7,7 @@
       "dependencies": {
         "@base-ui/react": "^1.9.0",
         "@inertiajs/react": "3.9.1",
-        "@popcomputer/web": "^1.16.0",
+        "@popcomputer/web": "^1.17.0",
         "better-auth": "1.7.16",
         "clsx": "^2.1.1",
         "drizzle-orm": "0.45.4",
@@ -361,7 +361,7 @@
 
     "@oxlint/binding-win32-x64-msvc": ["@oxlint/binding-win32-x64-msvc@1.82.0", "", { "os": "win32", "cpu": "x64" }, "sha512-VTVoRIWJTb+wvUX8EYoPArfFH02whuR10goFXE/LHRRX33ajRrFgqbcONXZMiF4C5rnattfkm87HqYn8jb8hmQ=="],
 
-    "@popcomputer/web": ["@popcomputer/web@1.16.0", "", { "dependencies": { "oxc-parser": "^0.157.0", "web-tree-sitter": "0.27.2" }, "peerDependencies": { "@types/react": ">=18", "better-auth": ">=1.7.16 <1.8.0", "drizzle-orm": ">=0.45.2 <1.0.0", "effect": "^4.0.0", "hono": "^4.13.5", "miniflare": ">=4.0.0 <5.0.0", "typescript": ">=7.0.0 <8.0.0", "vite": ">=6.1.0" }, "optionalPeers": ["@types/react", "better-auth", "drizzle-orm", "miniflare", "typescript", "vite"], "bin": { "popweb-fence": "dist/fence/cli.js", "popweb-mutate": "dist/mutate.js" } }, "sha512-ZCpGuP9HRzLMJMChk4DyoTxnt3+cSLRy8zNeGyPJYzuNx44EVV03bSFd1Xv/ijCRJ9AYWWR9th9FXNZyqy5YpA=="],
+    "@popcomputer/web": ["@popcomputer/web@1.17.0", "", { "dependencies": { "oxc-parser": "^0.157.0", "web-tree-sitter": "0.27.2" }, "peerDependencies": { "@types/react": ">=18", "better-auth": ">=1.7.16 <1.8.0", "drizzle-orm": ">=0.45.2 <1.0.0", "effect": "^4.0.0", "hono": "^4.13.5", "miniflare": ">=4.0.0 <5.0.0", "typescript": ">=7.0.0 <8.0.0", "vite": ">=6.1.0" }, "optionalPeers": ["@types/react", "better-auth", "drizzle-orm", "miniflare", "typescript", "vite"], "bin": { "popweb-fence": "dist/fence/cli.js", "popweb-mutate": "dist/mutate.js" } }, "sha512-8+AQx0oKIya9J8yLs70tN45kXNUDg4UB5fpi3jioMBcvf67qUx72bHnOuDfF3VcHc+4gt9fmwGJ+17vEicxdZw=="],
 
     "@poppinss/colors": ["@poppinss/colors@4.1.6", "", { "dependencies": { "kleur": "^4.1.5" } }, "sha512-H9xkIdFswbS8n1d6vmRd8+c10t2Qe+rZITbbDHHkQixH5+2x1FDGmi/0K+WgWiqQFKPSlIYB7jlH6Kpfn6Fleg=="],
 

@@ -206,8 +206,10 @@ others yourself, and say what the change widens.
 
 Run `bun run check`: the type check with the Effect language service, the
 framework's lint rules, the tests and the debt check. Fix what they report
-rather than disabling a rule. After changing routes, bindings or actions,
-run `bun run fuzz` too. Then run `bun run mutate`: it plants small bugs in
-the `src/` lines you changed and lists each one no test catches; write the
-test that fails with each, or say why the change it makes is one no caller
-sees.
+rather than disabling a rule.
+
+Run `bun run fuzz` and `bun run mutate` only when the user asks for them,
+not before every finish: each takes minutes. `bun run mutate` plants small
+bugs in the `src/` lines you changed and lists each one no test catches;
+write the test that fails with each, or say why the change it makes is one
+no caller sees.
