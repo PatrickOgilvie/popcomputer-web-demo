@@ -1,7 +1,9 @@
 import { Menu } from '@base-ui/react/menu'
 import { Link, router } from '@inertiajs/react'
-import { ChevronDown, LogOut, MonitorSmartphone } from 'lucide-react'
+import { Check, ChevronDown, LogOut, Monitor, MonitorSmartphone, Moon, Sun, type LucideIcon } from 'lucide-react'
+import useTheme, { chooseTheme } from '~/components/useTheme'
 import { paths } from '~/paths'
+import { readTheme, themes, type Theme } from '~/theme'
 
 interface AccountMenuProps {
   readonly displayName: string
@@ -11,9 +13,17 @@ interface AccountMenuProps {
 const itemClassName =
   'flex h-9 cursor-default items-center gap-2 rounded-md px-2 text-sm text-zinc-700 outline-none select-none data-highlighted:bg-zinc-100 data-highlighted:text-zinc-950 dark:text-zinc-300 dark:data-highlighted:bg-zinc-800 dark:data-highlighted:text-white [&_svg]:size-4 [&_svg]:text-zinc-500'
 
-/** Account summary with session management and sign-out. */
+/** How each theme is offered: `system` follows the device the page is read on. */
+const themeChoices: Readonly<Record<Theme, { readonly label: string; readonly icon: LucideIcon }>> = {
+  light: { label: 'Light', icon: Sun },
+  dark: { label: 'Dark', icon: Moon },
+  system: { label: 'System', icon: Monitor },
+}
+
+/** Account summary with the page's theme, session management and sign-out. */
 export default function AccountMenu({ displayName, email }: AccountMenuProps) {
   const initial = displayName.slice(0, 1).toUpperCase() || '?'
+  const theme = useTheme()
 
   return (
     <Menu.Root>
@@ -37,6 +47,28 @@ export default function AccountMenu({ displayName, email }: AccountMenuProps) {
               <p className="truncate text-sm font-medium">{displayName}</p>
               <p className="truncate text-sm text-zinc-500 dark:text-zinc-400">{email}</p>
             </div>
+            <Menu.Separator className="my-1 h-px bg-zinc-200 dark:bg-zinc-800" />
+            <Menu.Group>
+              <Menu.GroupLabel className="px-2 pt-1 pb-1 text-xs font-medium text-zinc-500 dark:text-zinc-400">
+                Theme
+              </Menu.GroupLabel>
+              {/* Choosing one changes the page at once, so the menu stays open to see it. */}
+              <Menu.RadioGroup value={theme} onValueChange={(value) => chooseTheme(readTheme(value))}>
+                {themes.map((value) => {
+                  const { label, icon: Icon } = themeChoices[value]
+
+                  return (
+                    <Menu.RadioItem key={value} value={value} className={itemClassName}>
+                      <Icon aria-hidden="true" />
+                      {label}
+                      <Menu.RadioItemIndicator className="ml-auto inline-flex">
+                        <Check aria-hidden="true" />
+                      </Menu.RadioItemIndicator>
+                    </Menu.RadioItem>
+                  )
+                })}
+              </Menu.RadioGroup>
+            </Menu.Group>
             <Menu.Separator className="my-1 h-px bg-zinc-200 dark:bg-zinc-800" />
             <Menu.LinkItem
               className={itemClassName}

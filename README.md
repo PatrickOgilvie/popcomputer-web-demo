@@ -54,6 +54,10 @@ export const updateProject = action(form(ProjectForm, { page: paths.editProject 
   `/showcase/projects/{id}`, until the next request after it is made private.
 - **Signed-in devices.** List the devices signed in to the account, and sign
   any other one, or all of them, out.
+- **Light and dark.** The account menu's Theme switches the pages to light,
+  dark or the device's setting. The choice is kept in the browser and put on
+  the page before it paints (`src/theme.ts`), so a page chosen dark never
+  flashes light, and every `dark:` utility follows it (`src/styles.css`).
 
 Each page past sign-in, and the public project page, ends with an "Under the
 hood" panel naming the action that answers it and what the framework

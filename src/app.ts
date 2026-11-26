@@ -12,17 +12,21 @@ import { env, type Env } from './env'
 import { pages } from './pages'
 import { paths } from './paths'
 import * as schema from './schema'
+import { themeScript } from './theme'
 import { appTitle } from './title'
 
 const entry = manifest['src/main.tsx']
 const title = appTitle
 
-// Browser chrome follows the page in both color schemes.
+// Browser chrome follows the page in both color schemes: the device's, until
+// the visitor chooses one in the account menu, which the script applies
+// before the page paints and src/components/useTheme.ts keeps the tags to.
 const head = [
   '<meta name="color-scheme" content="light dark">',
   '<link rel="icon" href="/favicon.svg" type="image/svg+xml">',
-  '<meta name="theme-color" media="(prefers-color-scheme: light)" content="#ffffff">',
-  '<meta name="theme-color" media="(prefers-color-scheme: dark)" content="#09090b">',
+  '<meta name="theme-color" data-scheme="light" media="(prefers-color-scheme: light)" content="#ffffff">',
+  '<meta name="theme-color" data-scheme="dark" media="(prefers-color-scheme: dark)" content="#09090b">',
+  `<script>${themeScript}</script>`,
 ].join('\n    ')
 
 export const web = setupWeb(new Hono<Env>(), {

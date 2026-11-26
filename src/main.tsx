@@ -4,6 +4,7 @@ import type { PageName } from '@popcomputer/web/effect'
 import type { WebPage } from '@popcomputer/web/react'
 import { createRoot } from 'react-dom/client'
 import PageTransitions from './components/PageTransitions'
+import { showKeptTheme } from './components/useTheme'
 import CheckEmail from './pages/Auth/CheckEmail'
 import Login from './pages/Auth/Login'
 import Register from './pages/Auth/Register'
@@ -34,6 +35,8 @@ const components: { readonly [Name in PageName]: WebPage<Name> } = {
 }
 
 const isPage = (name: string): name is PageName => name in components
+
+showKeptTheme()
 
 void createInertiaApp({
   title: (title) => (title ? `${title} · ${appTitle}` : appTitle),

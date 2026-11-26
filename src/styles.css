@@ -8,8 +8,34 @@
  *   z-50  popups (menus, dialogs)
  */
 
+/*
+ * Dark styles apply when the visitor chose dark in the account menu, or chose
+ * nothing and their device is dark: <html data-theme> holds a choice, and is
+ * absent to follow the device (src/theme.ts). Every dark: utility reads it.
+ */
+@custom-variant dark {
+  &:where([data-theme='dark'], [data-theme='dark'] *) {
+    @slot;
+  }
+
+  @media (prefers-color-scheme: dark) {
+    &:where(:not([data-theme='light'], [data-theme='light'] *)) {
+      @slot;
+    }
+  }
+}
+
+/* Form controls and scrollbars, which the browser draws, follow the same choice. */
 :root {
   color-scheme: light dark;
+}
+
+:root[data-theme='light'] {
+  color-scheme: light;
+}
+
+:root[data-theme='dark'] {
+  color-scheme: dark;
 }
 
 html {
