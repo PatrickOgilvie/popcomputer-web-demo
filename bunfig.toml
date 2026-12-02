@@ -1,3 +1,5 @@
 [test]
 # Stops the test databases' Miniflare once every test file is done.
 preload = ["./test/preload.ts"]
+# Under parallel commit-gate load, drizzle-kit and first D1 migrations can pass Bun's 5-second default.
+timeout = 20000

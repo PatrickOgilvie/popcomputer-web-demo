@@ -11,7 +11,7 @@
     "build": "NODE_OPTIONS=\"--disable-warning=DEP0040 $NODE_OPTIONS\" vite build",
     "dev": "bun scripts/run-dev.ts",
     "stop": "bun scripts/stop-dev.ts",
-    "check": "tsc --noEmit && echo 'Types: no errors' && oxlint && echo 'Lint: no problems' && bun test && popweb-fence debt --check",
+    "check": "popweb-fence gate",
     "fuzz": "FUZZ_RUNS=${FUZZ_RUNS:-5000} FUZZ_SEED=${FUZZ_SEED:-random} bun test test/requests.test.ts",
     "mutate": "popweb-mutate",
     "db:generate": "drizzle-kit generate",
@@ -32,7 +32,7 @@
   "dependencies": {
     "@base-ui/react": "^1.9.0",
     "@inertiajs/react": "3.9.1",
-    "@popcomputer/web": "^1.17.0",
+    "@popcomputer/web": "^1.18.1",
     "better-auth": "1.7.16",
     "clsx": "^2.1.1",
     "drizzle-orm": "0.45.4",

@@ -153,24 +153,50 @@ const reads = [
   prepared(db.select({ id: session.id, userId: session.userId, expiresAt: session.expiresAt }).from(session).orderBy(session.id)),
 ]
 
+let cachedBefore: { readonly projects: Array<Row>; readonly sessions: Array<Row>; readonly rawJson: string } | null = null
+let dbDirty = true
+
+const isAuthPath = (path: string) =>
+  path === paths.register ||
+  path === paths.login ||
+  path === paths.verifyEmail ||
+  path === paths.logout ||
+  path.startsWith('/api/auth/')
+
 async function send(sent: FuzzRequest<Person>): Promise<Refusal> {
-  // Emptied as the case starts, not as it ends, so a case that throws leaves
-  // the next nothing: every table the migrations made, a new one too, in one
-  // trip to the database. Then one batch seeds it and reads the rows the
-  // request finds.
-  await empty()
-  const started = await database.batch<Row>([...seed, ...reads])
-  // The batch's last two answers: the rows as the request finds them.
-  const before = { projects: started[3].results, sessions: started[4].results }
+  // Emptied and seeded in one round trip only when the previous case may have
+  // written to the database; the invariant `before` snapshot is read once.
+  if (dbDirty || cachedBefore === null) {
+    if (cachedBefore === null) {
+      await empty(seed)
+      const [projectsBefore, sessionsBefore] = await database.batch<Row>(reads)
+      cachedBefore = {
+        projects: projectsBefore.results,
+        sessions: sessionsBefore.results,
+        rawJson: JSON.stringify([projectsBefore.results, sessionsBefore.results]),
+      }
+    } else {
+      await empty(seed)
+    }
+    dbDirty = false
+  }
+  const before = cachedBefore
+  dbDirty = true
 
   const bindings = await freshEnv({ database })
   const env = sent.person === null ? bindings : testEnv(signedIn(signedInAs(sent.person)), bindings)
   const answer = await sendFuzzRequest(app, sent, env)
 
   // A request fetch refuses to make never reaches the Worker.
-  if (answer === undefined) return undefined
+  if (answer === undefined) {
+    dbDirty = false
+    return undefined
+  }
 
   const [projectsAfter, sessionsAfter] = await database.batch<Row>(reads)
+  if (!isAuthPath(sent.path) && answer.response.status < 500 && JSON.stringify([projectsAfter.results, sessionsAfter.results]) === before.rawJson) {
+    dbDirty = false
+  }
   const projectChange = { before: before.projects, after: projectsAfter.results }
   const sessionChange = { before: before.sessions, after: sessionsAfter.results }
   const writes = projectWrites(projectChange)
