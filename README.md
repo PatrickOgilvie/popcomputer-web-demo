@@ -99,7 +99,7 @@ The rest of the tree:
 ```text
 src/
   actions/      the actions, one module per feature
-  pages/        the React pages, each listed in src/main.tsx
+  pages/        the React pages, each listed in src/inertia-options.tsx
   components/   shared React components
   auth.ts       Better Auth's options
   email.ts      sends email, or writes it to the log while Email Sending is off

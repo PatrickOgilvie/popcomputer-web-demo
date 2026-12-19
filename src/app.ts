@@ -1,6 +1,7 @@
 import { Hono } from 'hono'
 import { Schema as S, Struct } from 'effect'
 import { createTemplate, createVersion, setupWeb, vite } from '@popcomputer/web'
+import { serverRenderer } from '@popcomputer/web/react-server'
 import { betterAuthSession } from '@popcomputer/web/auth'
 import { routeBinding } from '@popcomputer/web/effect'
 import { tableSchema } from '@popcomputer/web/schema'
@@ -9,6 +10,7 @@ import { createAuth } from './auth'
 import { createDb } from './db'
 import { sendEmail } from './email'
 import { env, type Env } from './env'
+import { inertia } from './inertia-options'
 import { pages } from './pages'
 import { paths } from './paths'
 import * as schema from './schema'
@@ -43,6 +45,9 @@ export const web = setupWeb(new Hono<Env>(), {
         }
       : { title, scripts: [`/${entry.file}`], styles: (entry.css ?? []).map((file) => `/${file}`), head }
   ),
+  // Pages guests reach (sign in, sign up, a public project) arrive as HTML,
+  // which crawlers and link previews read; signed-in pages draw in the browser.
+  ssr: serverRenderer(inertia),
   database: (c) => createDb(c.env.DB),
   schema,
   // Each record a path names, and who may load it: another member's record

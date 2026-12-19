@@ -21,7 +21,9 @@ Each is declared once, and everything else derives from it:
 - `src/app.ts`: `setupWeb`, which owns rendering, D1, auth and route binding.
 - `src/routes.ts`: every route, with the action that answers it.
 - `src/actions/`: the actions. `src/pages/`: the React pages, each listed in
-  `src/main.tsx`.
+  `src/inertia-options.tsx`, which the browser (`src/main.tsx`) and the
+  Worker's server rendering both draw pages with. Pages guests reach arrive
+  as HTML; read `window` and the like only in effects and handlers.
 
 ## Adding a page
 
@@ -34,7 +36,8 @@ Each is declared once, and everything else derives from it:
 4. Write its action in `src/actions/`, and register it in `src/routes.ts`
    (behind `RequireAuthLayer` when it needs a signed-in member).
 5. Write the component in `src/pages/`, typed `WebPage<'Name'>`, and add it
-   to `components` in `src/main.tsx`; a page without one is a type error.
+   to `components` in `src/inertia-options.tsx`; a page without one is a type
+   error.
 6. Test it in `test/` through the app, as the tests there do.
    `test/requests.test.ts` fuzzes every route with the forms its actions
    declare; give a new path placeholder its values there, and seed and

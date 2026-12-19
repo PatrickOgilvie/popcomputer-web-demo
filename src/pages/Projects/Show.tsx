@@ -17,7 +17,8 @@ const cardClassName =
   'rounded-lg border border-zinc-200 bg-white p-5 shadow-xs sm:p-6 dark:border-zinc-800 dark:bg-zinc-900'
 
 function PublicLinkCard({ path }: { readonly path: string }) {
-  const url = new URL(path, window.location.origin).href
+  // A signed-in page, drawn in the browser; on the server the path stands in.
+  const url = typeof window === 'undefined' ? path : new URL(path, window.location.origin).href
   const [copied, setCopied] = useState(false)
 
   useEffect(() => {

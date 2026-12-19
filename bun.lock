@@ -7,7 +7,7 @@
       "dependencies": {
         "@base-ui/react": "^1.9.0",
         "@inertiajs/react": "3.9.1",
-        "@popcomputer/web": "^1.18.1",
+        "@popcomputer/web": "^1.24.0",
         "better-auth": "1.7.16",
         "clsx": "^2.1.1",
         "drizzle-orm": "0.45.4",
@@ -33,7 +33,7 @@
         "portless": "0.15.8",
         "tailwindcss": "^4.3.3",
         "typescript": "^7.0.2",
-        "vite": "^6.4.4",
+        "vite": "^6.4.6",
         "wrangler": "^4.151.1",
       },
     },
@@ -361,7 +361,7 @@
 
     "@oxlint/binding-win32-x64-msvc": ["@oxlint/binding-win32-x64-msvc@1.82.0", "", { "os": "win32", "cpu": "x64" }, "sha512-VTVoRIWJTb+wvUX8EYoPArfFH02whuR10goFXE/LHRRX33ajRrFgqbcONXZMiF4C5rnattfkm87HqYn8jb8hmQ=="],
 
-    "@popcomputer/web": ["@popcomputer/web@1.18.1", "", { "dependencies": { "oxc-parser": "^0.157.0", "web-tree-sitter": "0.27.2" }, "peerDependencies": { "@types/react": ">=18", "better-auth": ">=1.7.16 <1.8.0", "drizzle-orm": ">=0.45.2 <1.0.0", "effect": "^4.0.0", "hono": "^4.13.5", "miniflare": ">=4.0.0 <5.0.0", "typescript": ">=7.0.0 <8.0.0", "vite": ">=6.1.0" }, "optionalPeers": ["@types/react", "better-auth", "drizzle-orm", "miniflare", "typescript", "vite"], "bin": { "popweb-fence": "dist/fence/cli.js", "popweb-mutate": "dist/mutate.js" } }, "sha512-uUq+rL94A3C3bqJifzlUqIM8D/SzAEYhZ6be3ljFVtQb41FN42Ycafk2tv5q+SJwYltJGzhFWXIcnqUIEu6lNw=="],
+    "@popcomputer/web": ["@popcomputer/web@1.24.0", "", { "dependencies": { "oxc-parser": "^0.157.0", "web-tree-sitter": "0.27.2" }, "peerDependencies": { "@inertiajs/react": ">=3.9.1 <4.0.0", "@types/react": ">=18", "better-auth": ">=1.7.16 <1.8.0", "drizzle-orm": ">=0.45.2 <1.0.0", "effect": "^4.0.0", "hono": "^4.13.27", "miniflare": ">=4.0.0 <5.0.0", "react": ">=19.0.0", "react-dom": ">=19.0.0", "typescript": ">=7.0.0 <8.0.0", "vite": ">=6.1.0" }, "optionalPeers": ["@inertiajs/react", "@types/react", "better-auth", "drizzle-orm", "miniflare", "react", "react-dom", "typescript", "vite"], "bin": { "popweb-fence": "dist/fence/cli.js", "popweb-mutate": "dist/mutate.js" } }, "sha512-rs1GzMb5nJ0MUh96T0J4mAtQHZSCCMqUmljd47hTa2V/30lszUpibFAL9JcHiAPILiOwVNx4V2dGy2Fw2l2c0w=="],
 
     "@poppinss/colors": ["@poppinss/colors@4.1.6", "", { "dependencies": { "kleur": "^4.1.5" } }, "sha512-H9xkIdFswbS8n1d6vmRd8+c10t2Qe+rZITbbDHHkQixH5+2x1FDGmi/0K+WgWiqQFKPSlIYB7jlH6Kpfn6Fleg=="],
 
@@ -703,7 +703,7 @@
 
     "use-sync-external-store": ["use-sync-external-store@1.7.0", "", { "peerDependencies": { "react": "^16.8.0 || ^17.0.0 || ^18.0.0 || ^19.0.0" } }, "sha512-6L+EeigHMQhdaIPNIFUKwfWJSwWFQ8gJbJ2DLOs5sDIegTwR9fRxvnM3uciHKjIZhFz+KAv2emhWMRvDmMcY8A=="],
 
-    "vite": ["vite@6.4.4", "", { "dependencies": { "esbuild": "^0.25.0", "fdir": "^6.4.4", "picomatch": "^4.0.2", "postcss": "^8.5.3", "rollup": "^4.34.9", "tinyglobby": "^0.2.13" }, "optionalDependencies": { "fsevents": "~2.3.3" }, "peerDependencies": { "@types/node": "^18.0.0 || ^20.0.0 || >=22.0.0", "jiti": ">=1.21.0", "less": "*", "lightningcss": "^1.21.0", "sass": "*", "sass-embedded": "*", "stylus": "*", "sugarss": "*", "terser": "^5.16.0", "tsx": "^4.8.1", "yaml": "^2.4.2" }, "optionalPeers": ["@types/node", "jiti", "less", "lightningcss", "sass", "sass-embedded", "stylus", "sugarss", "terser", "tsx", "yaml"], "bin": { "vite": "bin/vite.js" } }, "sha512-xGjU/SyjeNyb0E4KxXBvYz/1C+3JXuujvf2hXNOtnlcE+58o5ajd9N2/n2VhkiJvpCP2qQasnUpx5PXNeI+p1Q=="],
+    "vite": ["vite@6.4.6", "", { "dependencies": { "esbuild": "^0.25.0", "fdir": "^6.4.4", "picomatch": "^4.0.2", "postcss": "^8.5.3", "rollup": "^4.34.9", "tinyglobby": "^0.2.13" }, "optionalDependencies": { "fsevents": "~2.3.3" }, "peerDependencies": { "@types/node": "^18.0.0 || ^20.0.0 || >=22.0.0", "jiti": ">=1.21.0", "less": "*", "lightningcss": "^1.21.0", "sass": "*", "sass-embedded": "*", "stylus": "*", "sugarss": "*", "terser": "^5.16.0", "tsx": "^4.8.1", "yaml": "^2.4.2" }, "optionalPeers": ["@types/node", "jiti", "less", "lightningcss", "sass", "sass-embedded", "stylus", "sugarss", "terser", "tsx", "yaml"], "bin": { "vite": "bin/vite.js" } }, "sha512-RtsraAwEG68idOA6iUOoIpOlcSKROnf815aIq9qHTSrDNpLoBrBa12suyfcEd8qn0xwOVQI1Yhm1GbmTjF600A=="],
 
     "web-tree-sitter": ["web-tree-sitter@0.27.2", "", {}, "sha512-ZRo86GKI4aOSBAqOrPmCtriExI3xIzu1sNw/V6v3b4QGxrEmO19FGwbMNdyhw3MJLAZIw0xAV0oSpqX361eAyQ=="],
 
