@@ -7,12 +7,12 @@
       "dependencies": {
         "@base-ui/react": "^1.9.0",
         "@inertiajs/react": "3.9.1",
-        "@popcomputer/web": "^1.24.0",
+        "@popcomputer/web": "^1.26.0",
         "better-auth": "1.7.16",
         "clsx": "^2.1.1",
         "drizzle-orm": "0.45.4",
         "effect": "4.0.5",
-        "hono": "4.13.13",
+        "hono": "4.13.27",
         "lucide-react": "^1.59.0",
         "react": "^19.3.1",
         "react-dom": "^19.3.1",
@@ -361,7 +361,7 @@
 
     "@oxlint/binding-win32-x64-msvc": ["@oxlint/binding-win32-x64-msvc@1.82.0", "", { "os": "win32", "cpu": "x64" }, "sha512-VTVoRIWJTb+wvUX8EYoPArfFH02whuR10goFXE/LHRRX33ajRrFgqbcONXZMiF4C5rnattfkm87HqYn8jb8hmQ=="],
 
-    "@popcomputer/web": ["@popcomputer/web@1.24.0", "", { "dependencies": { "oxc-parser": "^0.157.0", "web-tree-sitter": "0.27.2" }, "peerDependencies": { "@inertiajs/react": ">=3.9.1 <4.0.0", "@types/react": ">=18", "better-auth": ">=1.7.16 <1.8.0", "drizzle-orm": ">=0.45.2 <1.0.0", "effect": "^4.0.0", "hono": "^4.13.27", "miniflare": ">=4.0.0 <5.0.0", "react": ">=19.0.0", "react-dom": ">=19.0.0", "typescript": ">=7.0.0 <8.0.0", "vite": ">=6.1.0" }, "optionalPeers": ["@inertiajs/react", "@types/react", "better-auth", "drizzle-orm", "miniflare", "react", "react-dom", "typescript", "vite"], "bin": { "popweb-fence": "dist/fence/cli.js", "popweb-mutate": "dist/mutate.js" } }, "sha512-rs1GzMb5nJ0MUh96T0J4mAtQHZSCCMqUmljd47hTa2V/30lszUpibFAL9JcHiAPILiOwVNx4V2dGy2Fw2l2c0w=="],
+    "@popcomputer/web": ["@popcomputer/web@1.26.0", "", { "dependencies": { "oxc-parser": "^0.157.0", "web-tree-sitter": "0.27.2" }, "peerDependencies": { "@inertiajs/react": ">=3.9.1 <4.0.0", "@types/react": ">=18", "better-auth": ">=1.7.16 <1.8.0", "drizzle-orm": ">=0.45.2 <1.0.0", "effect": "^4.0.0", "hono": "^4.13.27", "miniflare": ">=4.0.0 <5.0.0", "react": ">=19.0.0", "react-dom": ">=19.0.0", "typescript": ">=7.0.0 <8.0.0", "vite": ">=6.1.0" }, "optionalPeers": ["@inertiajs/react", "@types/react", "better-auth", "drizzle-orm", "miniflare", "react", "react-dom", "typescript", "vite"], "bin": { "popweb-audit": "dist/audit/cli.js", "popweb-fence": "dist/fence/cli.js", "popweb-mutate": "dist/mutate.js" } }, "sha512-7zCIwlvHRGYLQcmVKuKTTYd9AluH7QduMmEwE9spmzz+wGaqvTprGHuTBPKePaHMawj4QgeBcKeFb+5PcFl5+g=="],
 
     "@poppinss/colors": ["@poppinss/colors@4.1.6", "", { "dependencies": { "kleur": "^4.1.5" } }, "sha512-H9xkIdFswbS8n1d6vmRd8+c10t2Qe+rZITbbDHHkQixH5+2x1FDGmi/0K+WgWiqQFKPSlIYB7jlH6Kpfn6Fleg=="],
 
@@ -575,7 +575,7 @@
 
     "graceful-fs": ["graceful-fs@4.2.11", "", {}, "sha512-RbJ5/jmFcNNCcDV5o9eTnBLJ/HszWV0P73bc+Ff4nS/rJj+YaS6IGyiOL0VoBYX+l1Wrl3k63h/KrH+nhJ0XvQ=="],
 
-    "hono": ["hono@4.13.13", "", {}, "sha512-CQ46U0ZkAGmbT/4UxdzzGJpacP2IeKgY4a5/tOI9AABbpOMfK739wfDXmv1usCk+3RkKj1hQy4/fjhiwa2xlrA=="],
+    "hono": ["hono@4.13.27", "", {}, "sha512-5C6wX4P3eIpQpE7bLNu5ED904q9OrKPP4DkXBlu/PAW20332ttTi/bbZF9j5PC60g7jkSxe6BOzkB6XLciq2mQ=="],
 
     "jiti": ["jiti@2.7.0", "", { "bin": { "jiti": "lib/jiti-cli.mjs" } }, "sha512-AC/7JofJvZGrrneWNaEnJeOLUx+JlGt7tNa0wZiRPT4MY1wmfKjt2+6O2p2uz2+skll8OZZmJMNqeke7kKbNgQ=="],
 
